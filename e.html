@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Поиск заказов</title>
+    <link rel="stylesheet" href="css.css">
+</head>
+<body>
+    <div>
+        <label>Начальная дата и время:</label><br>
+        <input type="datetime-local" id="startDateTime"><br>
+        
+        <label>Конечная дата и время:</label><br>
+        <input type="datetime-local" id="endDateTime"><br>
+        
+        <button onclick="searchOrder()">Поиск</button>
+    </div>
+
+    <table id="result" class="hidden" border="1" cellpadding="8" cellspacing="0" width="500px" bgcolor="#f9f9f9">
+        <thead>
+            <tr bgcolor="#e6e6e6">
+                <th  >Филиал</th>
+                <th>Создан</th>
+                <th>Номер</th>
+                <th>id</th>
+                <th>гид 1С</th>
+                <th>Обновлен</th>
+                <th>Пробег</th>
+                <th>Статус</th>
+                <th  >Предупреждения до</th>
+                <th>дата создания 1С</th>
+                <th>Предупреждения после</th>
+                <th>Дата закрытия 1С</th>
+                <th>Рекомендации</th>
+                <th>id машины</th>
+                <th>id клиентa</th>
+            </tr>
+        </thead>
+        <tbody id="resultBody"></tbody>
+    </table>
+
+    <script>
+           function formatDateTime(date) {           
+           return date.replace('T', ' ').split('.')[0];
+        }
+        
+        async function searchOrder() {
+            const start = document.getElementById("startDateTime").value;
+            const end = document.getElementById("endDateTime").value;
+            const tableBody = document.getElementById("resultBody");
+            const table = document.getElementById("result");
+            
+            const time_in = start.replace('T', ' ') + ':00.000';
+            const time_out = end.replace('T', ' ') + ':00.000';
+
+            const url = `http://192.168.20.235:6060/get_date_work_order/${time_in}/${time_out}`;
+
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+if (Array.isArray(data)) {
+    dataArray = data;
+} 
+
+else if (data && typeof data === 'object') {
+
+    for (let key in data) {
+        if (Array.isArray(data[key])) {
+            dataArray = data[key];
+            break;
+        }
+    }
+    
+    if (dataArray.length === 0) {
+        dataArray = [data];
+    }
+}
+
+                tableBody.innerHTML = '';
+                
+                dataArray.forEach(item => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${item.branch_id || ''}</td>
+                           <td>${formatDateTime(item.created_at) || ''}</td>
+                           <td>${item.work_order_number || ''}</td>
+                           <td>${item.id || ''}</td>
+                           <td>${item.work_order_guid_1C || ''}</td>
+                            <td>${formatDateTime(item.updated_at) || ''}</td>
+                            <td>${item.mileage || ''}</td>
+                             <td>${item.status || ''}</td>
+                               <td >${item.warnings_before || ''}</td>
+                                <td>${formatDateTime(item.date_created_1C) || ''}</td>
+                        <td>${item.warnings_after || ''}</td>
+                        <td>${formatDateTime(item.date_closed_1C) || ''}</td>
+                         <td>${item.recommendations || ''}</td>
+                         <td>${item.car_id || ''}</td>
+                         <td>${item.client_id || ''}</td>
+                    `;
+                
+                    tableBody.appendChild(row);
+                });
+
+                table.classList.remove('hidden');
+
+            } 
+            catch (e) {
+                  result.style.display="none"
+            }
+        }
+    </script>
+</body>
+</html>

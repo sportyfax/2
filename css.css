@@ -1,0 +1,57 @@
+
+
+    
+      
+      
+      
+      label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: inline-block;
+            color: #000000;
+        }
+        
+       input {
+    font-size: 16px;
+    padding: 10px;
+    border: 2px solid #000000;
+    border-radius:5px;
+    width:200px;
+    margin:10px 0;
+}
+
+button {
+    background-color:#000000;
+    color:white; 
+    padding:12px 24px;
+     border:none;
+      border-radius:5px;
+       font-size:16px;
+        cursor:pointer;
+         margin:10px 5px;
+}
+
+        
+    
+        
+        .hidden {
+            display: none;
+        }
+        
+     
+
+        td {
+            border: 1px solid #e1e5e9;
+            padding: 10px 12px;
+        }
+        
+        td:not(.scrollable-cell) {
+            max-width: 200px;
+            overflow: hidden;
+           
+            white-space: nowrap;
+            overflow-x: auto
+        }
+        
+     
+
